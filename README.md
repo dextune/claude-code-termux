@@ -1,5 +1,7 @@
 # Claude Code for Termux
 
+![Claude Code for Termux banner](assets/claude-code-termux-banner.png)
+
 This script is for Android Termux only. It installs Claude Code from Anthropic's official repository and signed release path, then applies the compatibility patches required to run it on Termux `aarch64`.
 
 ## Install

@@ -1,5 +1,7 @@
 # Termux용 Claude Code 설치 도구
 
+![Termux용 Claude Code 설치 도구 배너](assets/claude-code-termux-banner.png)
+
 이 스크립트는 Android Termux 전용입니다. Anthropic 공식 레파지토리와 서명된 릴리스 경로에서 Claude Code를 설치한 뒤, Termux `aarch64` 환경에서 실행되도록 호환성 패치를 적용합니다.
 
 ## 버전 상태
