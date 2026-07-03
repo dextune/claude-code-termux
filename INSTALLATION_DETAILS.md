@@ -4,8 +4,8 @@ This document describes the compatibility changes applied by `install-claude-cod
 
 ## Version status
 
-- Completed target version: `2.1.193`
-- Official tag checked by the installer: `v2.1.193`
+- Completed target version: `2.1.199`
+- Official tag checked by the installer: `v2.1.199`
 - Platform artifact: `linux-arm64`
 - Runtime target: Android Termux `aarch64` with Termux glibc support
 
@@ -85,7 +85,7 @@ unset LD_LIBRARY_PATH
 export TMPDIR="${TMPDIR:-/data/data/com.termux/files/usr/tmp}"
 exec 3< "/data/data/com.termux/files/usr/etc/resolv.conf"
 exec 4< "/data/data/com.termux/files/usr/etc/hosts"
-exec "$HOME/.local/share/claude/versions/2.1.193" "$@"
+exec "$HOME/.local/share/claude/versions/2.1.199" "$@"
 ```
 
 File descriptors `3` and `4` are paired with the DNS resolver fd patch.
@@ -106,13 +106,13 @@ Claude Code auto-updates can replace the patched Termux binary with a fresh unpa
 
 The installer verifies:
 
-- official GitHub tag `v2.1.193`
+- official GitHub tag `v2.1.199`
 - official README installer URL
 - release signing key fingerprint
 - signed release manifest
 - `linux-arm64` checksum from the signed manifest
 - patched ELF interpreter
-- `claude --version` output containing `2.1.193`
+- `claude --version` output containing `2.1.199`
 
 Manual checks:
 
@@ -120,14 +120,14 @@ Manual checks:
 command -v claude
 claude --version
 glibc-runner /data/data/com.termux/files/usr/glibc/bin/patchelf \
-  --print-interpreter ~/.local/share/claude/versions/2.1.193
+  --print-interpreter ~/.local/share/claude/versions/2.1.199
 ```
 
 Expected output:
 
 ```text
 /data/data/com.termux/files/usr/bin/claude
-2.1.193 (Claude Code)
+2.1.199 (Claude Code)
 /data/data/com.termux/files/usr/glibc/lib/ld-linux-aarch64.so.1
 ```
 
