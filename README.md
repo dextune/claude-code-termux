@@ -22,9 +22,9 @@ sh ./install-claude-code-termux.sh
 Claude Code for Termux
 Secure installer for Android aarch64
 
-Target version : 2.1.205
+Target version : 2.1.206
 Platform       : linux-arm64
-Install path   : .../versions/2.1.205
+Install path   : .../versions/2.1.206
 Launcher       : .../usr/bin/claude
 ```
 
@@ -32,12 +32,12 @@ Launcher       : .../usr/bin/claude
 
 This repository is currently prepared and documented for:
 
-- Claude Code version: `2.1.205`
-- Release tag verified by the installer: `v2.1.205`
+- Claude Code version: `2.1.206`
+- Release tag verified by the installer: `v2.1.206`
 - Platform artifact: `linux-arm64`
-- Installation status marker: this workflow is completed through `2.1.205`
+- Installation status marker: this workflow is completed through `2.1.206`
 
-You can test another release by setting `VERSION`, but this repository's default and documented version is `2.1.205`.
+You can test another release by setting `VERSION`, but this repository's default and documented version is `2.1.206`.
 
 ## What this installer does
 
@@ -47,7 +47,7 @@ This Termux installer keeps that trust path intact:
 
 1. Installs required Termux packages.
 2. Removes the deprecated npm-based Claude Code package if it is present.
-3. Verifies that the official Anthropic GitHub tag `v2.1.205` exists.
+3. Verifies that the official Anthropic GitHub tag `v2.1.206` exists.
 4. Clones the official repository at that tag.
 5. Confirms that the official README still references `https://claude.ai/install.sh`.
 6. Downloads the official release manifest and signature.
@@ -60,7 +60,7 @@ This Termux installer keeps that trust path intact:
 13. Applies the Termux DNS resolver compatibility patch.
 14. Installs the `claude` launcher wrapper.
 15. Disables Claude Code auto-updates for this patched Termux installation.
-16. Runs `claude --version` and confirms that it reports `2.1.205`.
+16. Runs `claude --version` and confirms that it reports `2.1.206`.
 
 ## Requirements
 
@@ -79,21 +79,21 @@ The installer displays a Claude Code-style terminal screen and numbered progress
 Claude Code for Termux
 Secure installer for Android aarch64
 
-Target version : 2.1.205
+Target version : 2.1.206
 Platform       : linux-arm64
-Install path   : .../versions/2.1.205
+Install path   : .../versions/2.1.206
 Launcher       : .../usr/bin/claude
 
 [01/12] Installing required Termux packages
          done: Required Termux packages are installed.
 
 [12/12] Running installation verification
-2.1.205 (Claude Code)
-         done: Claude Code 2.1.205 is installed successfully.
+2.1.206 (Claude Code)
+         done: Claude Code 2.1.206 is installed successfully.
 
 Installation complete
 
-Claude Code version 2.1.205 has been installed.
+Claude Code version 2.1.206 has been installed.
 Command: claude
 Path   : .../usr/bin/claude
 ```
@@ -103,8 +103,8 @@ Path   : .../usr/bin/claude
 Default paths:
 
 - Launcher: `/data/data/com.termux/files/usr/bin/claude`
-- Patched binary: `~/.local/share/claude/versions/2.1.205`
-- Pre-DNS-patch backup: `~/.local/share/claude/versions/2.1.205.pre-dns-patch`
+- Patched binary: `~/.local/share/claude/versions/2.1.206`
+- Pre-DNS-patch backup: `~/.local/share/claude/versions/2.1.206.pre-dns-patch`
 - Claude settings: `~/.claude/settings.json`
 
 If an existing launcher or binary is found, the installer creates a timestamped backup before replacing it.
@@ -122,14 +122,14 @@ Expected output:
 
 ```text
 /data/data/com.termux/files/usr/bin/claude
-2.1.205 (Claude Code)
+2.1.206 (Claude Code)
 ```
 
 You can also confirm the patched ELF interpreter:
 
 ```sh
 glibc-runner /data/data/com.termux/files/usr/glibc/bin/patchelf \
-  --print-interpreter ~/.local/share/claude/versions/2.1.205
+  --print-interpreter ~/.local/share/claude/versions/2.1.206
 ```
 
 Expected output:
@@ -158,8 +158,8 @@ The uninstaller also displays a terminal screen and numbered progress steps:
 Claude Code for Termux
 Uninstaller
 
-Target version : 2.1.205
-Install path   : .../versions/2.1.205
+Target version : 2.1.206
+Install path   : .../versions/2.1.206
 Launcher       : .../usr/bin/claude
 
 [01/06] Removing deprecated npm-based Claude Code package
@@ -172,8 +172,8 @@ Launcher       : .../usr/bin/claude
 By default, uninstall removes:
 
 - `/data/data/com.termux/files/usr/bin/claude`
-- `~/.local/share/claude/versions/2.1.205`
-- `~/.local/share/claude/versions/2.1.205.pre-dns-patch`
+- `~/.local/share/claude/versions/2.1.206`
+- `~/.local/share/claude/versions/2.1.206.pre-dns-patch`
 - timestamped backups for this version
 - the deprecated global npm package `@anthropic-ai/claude-code`, if present
 
@@ -212,12 +212,12 @@ FORCE=1 sh ./uninstall-claude-code-termux.sh
 
 ## Change version
 
-The default version is `2.1.205`.
+The default version is `2.1.206`.
 
 To test another version:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/dextune/claude-code-termux/main/install-claude-code-termux.sh | VERSION=2.1.205 sh
+curl -fsSL https://raw.githubusercontent.com/dextune/claude-code-termux/main/install-claude-code-termux.sh | VERSION=2.1.206 sh
 ```
 
 Use this only when you are ready to validate the new release. A future version can fail if Anthropic changes tag naming, manifest schema, signing keys, binary layout, resolver behavior, or glibc requirements.

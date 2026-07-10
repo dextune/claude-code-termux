@@ -4,8 +4,8 @@
 
 ## 버전 상태
 
-- 현재 완료된 대상 버전: `2.1.205`
-- 설치 스크립트가 확인하는 공식 태그: `v2.1.205`
+- 현재 완료된 대상 버전: `2.1.206`
+- 설치 스크립트가 확인하는 공식 태그: `v2.1.206`
 - 플랫폼 아티팩트: `linux-arm64`
 - 실행 대상: Android Termux `aarch64`
 
@@ -80,13 +80,13 @@ wrapper는 `LD_PRELOAD`와 `LD_LIBRARY_PATH`를 제거하고, Termux resolver �
 
 설치 스크립트는 다음을 확인합니다.
 
-- 공식 GitHub 태그 `v2.1.205`
+- 공식 GitHub 태그 `v2.1.206`
 - 공식 README installer URL
 - release signing key fingerprint
 - signed release manifest
 - signed manifest에 기록된 `linux-arm64` checksum
 - 패치된 ELF interpreter
-- `claude --version` 출력에 `2.1.205` 포함 여부
+- `claude --version` 출력에 `2.1.206` 포함 여부
 
 수동 확인:
 
@@ -94,13 +94,13 @@ wrapper는 `LD_PRELOAD`와 `LD_LIBRARY_PATH`를 제거하고, Termux resolver �
 command -v claude
 claude --version
 glibc-runner /data/data/com.termux/files/usr/glibc/bin/patchelf \
-  --print-interpreter ~/.local/share/claude/versions/2.1.205
+  --print-interpreter ~/.local/share/claude/versions/2.1.206
 ```
 
 예상 결과:
 
 ```text
 /data/data/com.termux/files/usr/bin/claude
-2.1.205 (Claude Code)
+2.1.206 (Claude Code)
 /data/data/com.termux/files/usr/glibc/lib/ld-linux-aarch64.so.1
 ```
