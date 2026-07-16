@@ -6,10 +6,10 @@
 
 ## 버전 상태
 
-- 현재 완료된 대상 버전: `2.1.206`
-- 설치 스크립트가 확인하는 공식 태그: `v2.1.206`
+- 현재 완료된 대상 버전: `2.1.211`
+- 설치 스크립트가 확인하는 공식 태그: `v2.1.211`
 - 플랫폼 아티팩트: `linux-arm64`
-- 이 저장소의 기본 문서와 기본 설치 버전: `2.1.206`
+- 이 저장소의 기본 문서와 기본 설치 버전: `2.1.211`
 
 ## 설치
 
@@ -31,9 +31,9 @@ sh ./install-claude-code-termux.sh
 Claude Code for Termux
 Secure installer for Android aarch64
 
-Target version : 2.1.206
+Target version : 2.1.211
 Platform       : linux-arm64
-Install path   : .../versions/2.1.206
+Install path   : .../versions/2.1.211
 Launcher       : .../usr/bin/claude
 
 [01/12] Installing required Termux packages
@@ -51,7 +51,7 @@ claude --version
 
 ```text
 /data/data/com.termux/files/usr/bin/claude
-2.1.206 (Claude Code)
+2.1.211 (Claude Code)
 ```
 
 ## 삭제
@@ -71,8 +71,8 @@ sh ./uninstall-claude-code-termux.sh
 기본 삭제는 다음 항목을 제거합니다.
 
 - `/data/data/com.termux/files/usr/bin/claude`
-- `~/.local/share/claude/versions/2.1.206`
-- `~/.local/share/claude/versions/2.1.206.pre-dns-patch`
+- `~/.local/share/claude/versions/2.1.211`
+- `~/.local/share/claude/versions/2.1.211.pre-dns-patch`
 - 관련 백업 파일
 - 기존 npm 기반 `@anthropic-ai/claude-code` 패키지
 
@@ -111,7 +111,7 @@ FORCE=1 sh ./uninstall-claude-code-termux.sh
 
 1. Termux 필수 패키지를 설치합니다.
 2. 기존 npm 기반 Claude Code 패키지를 제거합니다.
-3. 공식 Anthropic GitHub 태그 `v2.1.206`을 확인합니다.
+3. 공식 Anthropic GitHub 태그 `v2.1.211`을 확인합니다.
 4. 공식 release manifest와 signature를 다운로드합니다.
 5. Anthropic release signing key fingerprint를 확인합니다.
 6. signed manifest를 검증합니다.
@@ -121,7 +121,7 @@ FORCE=1 sh ./uninstall-claude-code-termux.sh
 10. DNS resolver 호환성 패치를 적용합니다.
 11. `claude` launcher wrapper를 설치합니다.
 12. `autoUpdates=false`를 설정합니다.
-13. `claude --version`으로 `2.1.206` 설치를 검증합니다.
+13. `claude --version`으로 `2.1.211` 설치를 검증합니다.
 
 ## 자동 업데이트 비활성화
 

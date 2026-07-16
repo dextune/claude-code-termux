@@ -5,7 +5,7 @@ set -eu
 # By default, this removes the launcher and installed Termux-patched binaries.
 # User configuration under ~/.claude is preserved unless REMOVE_USER_DATA=1 is set.
 
-VERSION="${VERSION:-2.1.206}"
+VERSION="${VERSION:-2.1.211}"
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 INSTALL_DIR="${CLAUDE_INSTALL_DIR:-$HOME/.local/share/claude/versions}"
 WRAPPER="$PREFIX/bin/claude"

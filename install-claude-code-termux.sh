@@ -6,7 +6,7 @@ set -eu
 # official signed release artifact, and applies the Termux compatibility
 # patches required for Android/aarch64.
 
-VERSION="${VERSION:-2.1.206}"
+VERSION="${VERSION:-2.1.211}"
 OFFICIAL_GIT_URL="${OFFICIAL_GIT_URL:-https://github.com/anthropics/claude-code.git}"
 RELEASE_BASE_URL="${RELEASE_BASE_URL:-https://downloads.claude.ai/claude-code-releases}"
 KEY_URL="${KEY_URL:-https://downloads.claude.ai/keys/claude-code.asc}"
