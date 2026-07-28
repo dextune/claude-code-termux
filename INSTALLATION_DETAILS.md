@@ -4,8 +4,8 @@ This document describes the compatibility changes applied by `install-claude-cod
 
 ## Version status
 
-- Completed target version: `2.1.211`
-- Official tag checked by the installer: `v2.1.211`
+- Completed target version: `2.1.220`
+- Official tag checked by the installer: `v2.1.220`
 - Platform artifact: `linux-arm64`
 - Runtime target: Android Termux `aarch64` with Termux glibc support
 
@@ -82,15 +82,29 @@ The wrapper clears library path variables that can interfere with a glibc binary
 ```sh
 unset LD_PRELOAD
 unset LD_LIBRARY_PATH
+export LD_PRELOAD="$HOME/.local/share/claude/versions/2.1.220.termux-syscall-shim.so"
 export TMPDIR="${TMPDIR:-/data/data/com.termux/files/usr/tmp}"
 exec 3< "/data/data/com.termux/files/usr/etc/resolv.conf"
 exec 4< "/data/data/com.termux/files/usr/etc/hosts"
-exec "$HOME/.local/share/claude/versions/2.1.211" "$@"
+exec "$HOME/.local/share/claude/versions/2.1.220" "$@"
 ```
 
 File descriptors `3` and `4` are paired with the DNS resolver fd patch.
 
-## 4. Auto-update disable
+## 4. Android `pidfd_open` compatibility
+
+On affected Android kernels, Bun's `pidfd_open` triggers seccomp `SIGSYS` and terminates Claude Code. The launcher preloads a local shim that turns only this trap into `ENOSYS`, enabling Bun's normal fallback; unrelated SIGSYS remains fatal.
+
+The shim is built with `clang -nostdlib` and has no shared-library dependencies, avoiding Android `libdl.so` in the patched glibc process.
+
+
+## 5. Legacy npm launcher cleanup
+
+Older npm installations can leave `/data/data/com.termux/files/usr/bin/claude` behind even after `npm uninstall`. They can also leave an exact `claude` alias in `.bashrc`, `.bash_profile`, `.profile`, or `.zshrc`. Both forms invoke `@anthropic-ai/claude-code/cli.js`, which no longer exists, and fail with `Cannot find module`.
+
+Before downloading the native binary, the installer recognizes the exact legacy launcher and alias patterns. It timestamp-backs up a launcher or affected shell configuration before removing the stale entry. A successful install then writes the native launcher described above. The uninstaller also recognizes and removes the known stale launcher.
+
+## 6. Auto-update disable
 
 The installer writes or updates:
 
@@ -102,17 +116,17 @@ The installer writes or updates:
 
 Claude Code auto-updates can replace the patched Termux binary with a fresh unpatched Linux binary. For this workflow, the safer update path is to run the installer again for a specific version after validating that version.
 
-## 5. Verification points
+## 7. Verification points
 
 The installer verifies:
 
-- official GitHub tag `v2.1.211`
+- official GitHub tag `v2.1.220`
 - official README installer URL
 - release signing key fingerprint
 - signed release manifest
 - `linux-arm64` checksum from the signed manifest
 - patched ELF interpreter
-- `claude --version` output containing `2.1.211`
+- `claude --version` output containing `2.1.220`
 
 Manual checks:
 
@@ -120,18 +134,18 @@ Manual checks:
 command -v claude
 claude --version
 glibc-runner /data/data/com.termux/files/usr/glibc/bin/patchelf \
-  --print-interpreter ~/.local/share/claude/versions/2.1.211
+  --print-interpreter ~/.local/share/claude/versions/2.1.220
 ```
 
 Expected output:
 
 ```text
 /data/data/com.termux/files/usr/bin/claude
-2.1.211 (Claude Code)
+2.1.220 (Claude Code)
 /data/data/com.termux/files/usr/glibc/lib/ld-linux-aarch64.so.1
 ```
 
-## 6. Upstream change risks
+## 8. Upstream change risks
 
 Future Claude Code versions may require changes if Anthropic changes:
 

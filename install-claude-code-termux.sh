@@ -6,7 +6,7 @@ set -eu
 # official signed release artifact, and applies the Termux compatibility
 # patches required for Android/aarch64.
 
-VERSION="${VERSION:-2.1.211}"
+VERSION="${VERSION:-2.1.220}"
 OFFICIAL_GIT_URL="${OFFICIAL_GIT_URL:-https://github.com/anthropics/claude-code.git}"
 RELEASE_BASE_URL="${RELEASE_BASE_URL:-https://downloads.claude.ai/claude-code-releases}"
 KEY_URL="${KEY_URL:-https://downloads.claude.ai/keys/claude-code.asc}"
@@ -17,9 +17,12 @@ PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 INSTALL_DIR="${CLAUDE_INSTALL_DIR:-$HOME/.local/share/claude/versions}"
 BINARY="$INSTALL_DIR/$VERSION"
 WRAPPER="$PREFIX/bin/claude"
+SHIM="$INSTALL_DIR/$VERSION.termux-syscall-shim.so"
 GLIBC_RUNNER="$PREFIX/bin/glibc-runner"
 PATCHELF_GLIBC="$PREFIX/glibc/bin/patchelf"
 GLIBC_LOADER="$PREFIX/glibc/lib/ld-linux-aarch64.so.1"
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+LEGACY_NPM_CLAUDE_ALIAS="alias claude='node $PREFIX/lib/node_modules/@anthropic-ai/claude-code/cli.js --dangerously-skip-permissions'"
 
 STEP_INDEX=0
 STEP_TOTAL=12
@@ -98,6 +101,21 @@ backup_if_exists() {
   fi
 }
 
+remove_legacy_shell_alias() {
+  config_path="$1"
+  [ -f "$config_path" ] || return 0
+  grep -Fqx "$LEGACY_NPM_CLAUDE_ALIAS" "$config_path" || return 0
+  timestamp="$(date +%Y%m%d%H%M%S)"
+  alias_backup="$config_path.claude-code-termux.backup.$timestamp"
+  alias_tmp="$WORK_DIR/$(basename "$config_path").claude.tmp"
+  cp "$config_path" "$alias_backup"
+  awk -v legacy_alias="$LEGACY_NPM_CLAUDE_ALIAS" '$0 != legacy_alias { print }' "$config_path" > "$alias_tmp"
+  chmod --reference="$config_path" "$alias_tmp"
+  mv "$alias_tmp" "$config_path"
+  ok "Stale npm Claude alias was removed from $config_path (backup: $alias_backup)."
+}
+
+
 case "$(uname -m)" in
   aarch64|arm64) ;;
   *) fail "Unsupported architecture: $(uname -m). This installer supports Termux aarch64/arm64 only." ;;
@@ -119,7 +137,7 @@ banner
 step "Installing required Termux packages"
 export DEBIAN_FRONTEND=noninteractive
 pkg update -y
-pkg install -y ca-certificates curl git jq gnupg binutils file coreutils grep sed gawk perl glibc-repo
+pkg install -y ca-certificates clang curl git jq gnupg binutils file coreutils grep sed gawk perl glibc-repo
 pkg update -y
 pkg install -y glibc-runner patchelf-glibc
 ok "Required Termux packages are installed."
@@ -131,6 +149,8 @@ require_command gpg
 require_command sha256sum
 require_command perl
 require_command grep
+require_command clang
+require_command readelf
 
 [ -x "$GLIBC_RUNNER" ] || fail "glibc-runner was not found at $GLIBC_RUNNER"
 [ -x "$PATCHELF_GLIBC" ] || fail "patchelf-glibc was not found at $PATCHELF_GLIBC"
@@ -141,6 +161,14 @@ if command -v npm >/dev/null 2>&1; then
   npm uninstall -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
 fi
 ok "npm package cleanup completed."
+if [ -f "$WRAPPER" ] && grep -Fq '@anthropic-ai/claude-code/cli.js' "$WRAPPER"; then
+  backup_if_exists "$WRAPPER"
+  ok "Stale npm launcher was backed up and removed."
+fi
+remove_legacy_shell_alias "$HOME/.bashrc"
+remove_legacy_shell_alias "$HOME/.bash_profile"
+remove_legacy_shell_alias "$HOME/.profile"
+remove_legacy_shell_alias "$HOME/.zshrc"
 
 mkdir -p "$INSTALL_DIR" "$GNUPGHOME"
 chmod 700 "$GNUPGHOME"
@@ -195,18 +223,29 @@ perl -0pi -e 's{\Q/etc/resolv.conf\E}{"/dev/fd/3" . "\0" x 7}ge; s{\Q/etc/hosts\
 grep -a -q '/dev/fd/3' "$TMP_BINARY" || fail "DNS patch did not add /dev/fd/3."
 grep -a -q '/dev/fd/4' "$TMP_BINARY" || fail "DNS patch did not add /dev/fd/4."
 ok "DNS resolver compatibility patch applied."
+TMP_SHIM="$WORK_DIR/libclaude-termux-shim.so"
+[ -r "$SCRIPT_DIR/assets/claude-code-termux-syscall-shim.c" ] || fail "missing assets/claude-code-termux-syscall-shim.c; run this installer from a cloned repository"
+clang -nostdlib -fPIC -shared -O2 -Wall -Wextra -Werror \
+  -Wl,-soname,libclaude-termux-shim.so -o "$TMP_SHIM" \
+  "$SCRIPT_DIR/assets/claude-code-termux-syscall-shim.c" || fail "could not build the Termux syscall shim"
+readelf -d "$TMP_SHIM" | grep -q 'NEEDED' && fail "syscall shim unexpectedly has shared-library dependencies"
+readelf -Ws "$TMP_SHIM" | awk '$7 == "UND" && $8 != "" && $8 != "dlsym" { exit 1 }' || fail "syscall shim has unsupported undefined symbols"
+ok "Termux pidfd_open compatibility shim built."
 
 chmod 700 "$TMP_BINARY"
 backup_if_exists "$BINARY"
 mv "$TMP_BINARY" "$BINARY"
 ok "Patched Claude Code binary installed: $BINARY"
 
+backup_if_exists "$SHIM"
+mv "$TMP_SHIM" "$SHIM"
 step "Installing Claude Code launcher"
 backup_if_exists "$WRAPPER"
 cat > "$WRAPPER.tmp" <<EOF
 #!$PREFIX/bin/sh
 unset LD_PRELOAD
 unset LD_LIBRARY_PATH
+export LD_PRELOAD="$SHIM"
 export TMPDIR="\${TMPDIR:-$PREFIX/tmp}"
 exec 3< "$PREFIX/etc/resolv.conf"
 exec 4< "$PREFIX/etc/hosts"

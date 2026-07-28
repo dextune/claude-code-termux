@@ -5,10 +5,11 @@ set -eu
 # By default, this removes the launcher and installed Termux-patched binaries.
 # User configuration under ~/.claude is preserved unless REMOVE_USER_DATA=1 is set.
 
-VERSION="${VERSION:-2.1.211}"
+VERSION="${VERSION:-2.1.220}"
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 INSTALL_DIR="${CLAUDE_INSTALL_DIR:-$HOME/.local/share/claude/versions}"
 WRAPPER="$PREFIX/bin/claude"
+SHIM="$INSTALL_DIR/$VERSION.termux-syscall-shim.so"
 REMOVE_USER_DATA="${REMOVE_USER_DATA:-0}"
 REMOVE_BACKUPS="${REMOVE_BACKUPS:-1}"
 FORCE="${FORCE:-0}"
@@ -93,7 +94,9 @@ ok "npm package cleanup completed."
 
 step "Removing Claude Code launcher"
 if [ -e "$WRAPPER" ] || [ -L "$WRAPPER" ]; then
-  if grep -q "$HOME/.local/share/claude/versions" "$WRAPPER" 2>/dev/null || [ "$FORCE" = "1" ]; then
+  if grep -q "$HOME/.local/share/claude/versions" "$WRAPPER" 2>/dev/null || \
+    grep -Fq '@anthropic-ai/claude-code/cli.js' "$WRAPPER" 2>/dev/null || \
+    [ "$FORCE" = "1" ]; then
     rm -f "$WRAPPER"
     ok "Removed launcher: $WRAPPER"
   else
@@ -107,6 +110,7 @@ fi
 step "Removing installed Claude Code version $VERSION"
 remove_file_if_exists "$INSTALL_DIR/$VERSION"
 remove_file_if_exists "$INSTALL_DIR/$VERSION.pre-dns-patch"
+remove_file_if_exists "$SHIM"
 
 step "Removing backup files"
 if [ "$REMOVE_BACKUPS" = "1" ] && [ -d "$INSTALL_DIR" ]; then
